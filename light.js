@@ -1,16 +1,15 @@
 
 // lights
 // stores light coordinates & their light interval
-let lights = [] // [x, y, interval, activeTime, active] [0,1,2,3,4]
-let lightInterval = [250, 2000] // [min, max]
+let lights = [] // [x, y, time, phase, active] [0,1,2,3,4]
+let delay = 700 // the delay for each light
 
 // size
 let x = 25
 let y = 25
 let lightSize = 20
 
-let avrgTimeVal = 0
-let avrgTime = 0
+let influence = 0.02 // how quickly trhe lights try and sync (anything above 0.1 is instant)
 
 // init
 function setup() {
@@ -21,30 +20,41 @@ function setup() {
 // loop
 async function draw() {
     noStroke()
-    let time = millis()
+    var time = millis()
 
     for (let e of lights) {
-        if (e[4] == null) e[4] = true // makes it active, if null
-        if (!e[3]) e[3] = time // gives it the current start time
+        let phase = ((time - e[2]) % delay) / delay
 
-        if (time - e[3] >= e[2]) {
-            e[4] = !e[4]
-            e[3] = time
+        if (phase < 0.5) {
+            e[4] = true
+        } else {
+            e[4] = false
         }
 
         if (e[4]) {
             fill(255, 255, 255)
             ellipse(e[0] * lightSize, e[1] * lightSize, lightSize, lightSize)
-
         } else {
             fill(0, 0, 0)
             ellipse(e[0] * lightSize, e[1] * lightSize, lightSize + 0.5, lightSize + 0.5) 
         }
 
-        if (e[2] > avrgTime) {
-            e[2] -= (e[2] - avrgTime)
-        } else if (e[2] < avrgTime) {
-            e[2] += (avrgTime - e[2])
+        ellipse(e[0] * lightSize, e[1] * lightSize, lightSize, lightSize)
+    }
+
+    if (lights.length > 1) {
+        let phases = lights.map(e => ((time - e[2]) % delay) / delay)
+        let avrgPhase = phases.reduce((a, b) => a + b, 0) / phases.length
+
+        for (let i = 0; i < lights.length; i++) {
+            let e = lights[i]
+            let phase = phases[i]
+            let diff = avrgPhase - phase
+
+            if (diff > 0.5) diff -= 1
+            if (diff < -0.5) diff += 1
+
+            e[2] -= diff * influence * delay
         }
     }
 }
@@ -57,30 +67,6 @@ function mouseClicked() {
     if (mx >= 0 && mx < y && my >= 0 && my < x) {
         if (lights.find(e => e[0] == mx && e[1] == my)) return
 
-        let random = Math.floor(Math.random() * (lightInterval[1] - lightInterval[0] + 1)) + lightInterval[0]
-        lights.push([mx, my, random, false])
-
-        avrgTimeVal += random
-        avrgTime = avrgTimeVal / lights.length
-    }
-}
-
-// keyboard
-function keyPressed() {
-    if (key == 's') {
-        for (let e of lights) {
-            e[4] = false
-            e[3] = millis()
-            e[2] = 1000
-        }
-    }
-}
-
-// HELPER FUNCTIONS
-function higherOrLower(val1, val2) {
-    if (val1 >= val2) {
-        return true
-    } else {
-        return false
+        lights.push([mx, my, millis() - random(delay), 0, true, ])
     }
 }
