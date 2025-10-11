@@ -25,6 +25,7 @@ async function draw() {
     for (let e of lights) {
         let phase = ((time - e[2]) % delay) / delay
 
+        // activation
         if (phase < 0.5) {
             e[4] = true
         } else {
@@ -32,14 +33,14 @@ async function draw() {
         }
 
         if (e[4]) {
+            // on
             fill(255, 255, 255)
             ellipse(e[0] * lightSize, e[1] * lightSize, lightSize, lightSize)
         } else {
+            // off
             fill(0, 0, 0)
             ellipse(e[0] * lightSize, e[1] * lightSize, lightSize + 0.5, lightSize + 0.5) 
         }
-
-        ellipse(e[0] * lightSize, e[1] * lightSize, lightSize, lightSize)
     }
 
     if (lights.length > 1) {
@@ -49,11 +50,13 @@ async function draw() {
         for (let i = 0; i < lights.length; i++) {
             let e = lights[i]
             let phase = phases[i]
-            let diff = avrgPhase - phase
+            let diff = avrgPhase - phase // difference between average and current
 
+            // handle wrap-arroundd
             if (diff > 0.5) diff -= 1
             if (diff < -0.5) diff += 1
 
+            // adjust
             e[2] -= diff * influence * delay
         }
     }
@@ -64,6 +67,7 @@ function mouseClicked() {
     let mx = Math.floor(mouseX / lightSize)
     let my = Math.floor(mouseY / lightSize)
 
+    // makes sure that there arent 2 lights in the same area
     if (mx >= 0 && mx < y && my >= 0 && my < x) {
         if (lights.find(e => e[0] == mx && e[1] == my)) return
 
