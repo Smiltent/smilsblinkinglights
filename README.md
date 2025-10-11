@@ -6,10 +6,5 @@ A p5.js project, submitted to [Hackclub's Emerge YSWS](https://hackclub.slack.co
 ## Explanation
 It shows how multiple locations, that require the same timing, can have the exact same timings after a period time.
 
-A user can place one light, which will pulcate in a specified random Frequency, between 250ms to 10000ms.  
-When it pulcates to **ON**, then it will send out a signal, informing other lights, that it's on.
-
-Other lights will understand that signal, and change their delay either higher or lower.
-
-## Pictures
-...
+A user can place one light, which will pulcate in a random frequency.
+The lights will try and follow the same timing until they unite and flash in the same interval.
